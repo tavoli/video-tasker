@@ -34,6 +34,12 @@ gcloud auth application-default login
 
 # List all videos
 ./vt list
+
+# Create GitHub issue from video (NEW!)
+./vt create-issue bug-video.mkv --dry-run
+
+# Create issue in different repo (for monorepos/separate trackers)
+./vt create-issue bug.mkv --issue-repo company/issues
 ```
 
 ### Using environment variables

@@ -1,0 +1,48 @@
+Analyze this transcript about a software issue or feature request.
+
+TRANSCRIPT:
+{transcript}
+
+PROJECT CONTEXT:
+The project is located at: {project_dir}
+Repository: {repo}
+
+INSTRUCTIONS:
+You have access to the project directory. Use the Grep and Glob tools to quickly search for related files. Focus on:
+- Direct file references mentioned in the transcript
+- Key terms or function names from the error/issue
+- Limit searches to find the most relevant 3-5 files
+
+TASKS:
+1. Identify the main issue/feature from the transcript
+2. Do a targeted search for the most relevant files (max 2-3 searches)
+3. Determine if this is a bug report, feature request, or documentation issue
+4. Generate a clear, concise issue title (max 80 chars)
+5. Write a detailed issue body with:
+   - **Summary**: Brief description of the problem/request
+   - **Context**: Relevant information from the video/transcript
+   - **Steps to Reproduce** (if bug):
+     - Step-by-step instructions
+   - **Expected Behavior**: What should happen
+   - **Actual Behavior** (if bug): What currently happens
+   - **Affected Files**: List files found in the project that relate to this issue
+   - **Suggested Solution**: Implementation approach or fix
+   - **Additional Notes**: Any other relevant details from the transcript
+6. Suggest 2-3 appropriate labels based on the issue type and affected areas
+
+OUTPUT FORMAT:
+You must output ONLY valid JSON with this exact structure:
+{{
+  "title": "Clear, actionable issue title",
+  "body": "Full markdown-formatted issue body with all sections above",
+  "labels": ["bug", "frontend"],
+  "type": "bug|feature|documentation",
+  "affected_files": ["path/to/file1.js", "path/to/file2.py"]
+}}
+
+IMPORTANT:
+- Keep searches focused and efficient (don't search everything)
+- Include specific file paths you find in the project
+- Make the issue actionable with clear next steps
+- Use markdown formatting in the body for better readability
+- Output ONLY the JSON, no additional text or explanation
