@@ -1,0 +1,85 @@
+#!/bin/bash
+# Video Tasker - Simple CLI wrapper
+
+# Load .env if it exists
+if [ -f .env ]; then
+    export $(cat .env | grep -v '^#' | xargs)
+fi
+
+# Function to show usage
+usage() {
+    echo "Video Tasker - Simple video processing tool"
+    echo ""
+    echo "Usage:"
+    echo "  ./vt extract <video>     Extract text from video"
+    echo "  ./vt convert <video>     Convert video to MP4"
+    echo "  ./vt process <video>     Convert + Extract in one step"
+    echo "  ./vt batch-extract       Extract all videos in data/"
+    echo "  ./vt batch-convert       Convert all videos in data/"
+    echo "  ./vt list                List all videos"
+    echo "  ./vt help                Show this help"
+    echo ""
+    echo "Environment variables:"
+    echo "  VIDEO_TASKER_BUCKET      GCS bucket (currently: ${VIDEO_TASKER_BUCKET:-not set})"
+    echo ""
+    echo "Examples:"
+    echo "  ./vt extract data/video.mkv"
+    echo "  ./vt batch-extract"
+    echo "  VIDEO_TASKER_BUCKET=my-bucket ./vt extract data/video.mp4"
+}
+
+# Main command logic
+case "$1" in
+    extract)
+        if [ -z "$2" ]; then
+            echo "Error: Please specify a video file"
+            echo "Usage: ./vt extract <video>"
+            exit 1
+        fi
+        uv run python -m src.cli extract "$2" "${@:3}"
+        ;;
+    
+    convert)
+        if [ -z "$2" ]; then
+            echo "Error: Please specify a video file"
+            echo "Usage: ./vt convert <video>"
+            exit 1
+        fi
+        uv run python -m src.cli convert "$2" "${@:3}"
+        ;;
+    
+    process)
+        if [ -z "$2" ]; then
+            echo "Error: Please specify a video file"
+            echo "Usage: ./vt process <video>"
+            exit 1
+        fi
+        uv run python -m src.cli process "$2" "${@:3}"
+        ;;
+    
+    batch-extract)
+        uv run python -m src.cli extract-batch "${@:2}"
+        ;;
+    
+    batch-convert)
+        uv run python -m src.cli batch "${@:2}"
+        ;;
+    
+    list)
+        uv run python -m src.cli list "${@:2}"
+        ;;
+    
+    help|--help|-h)
+        usage
+        ;;
+    
+    *)
+        if [ -z "$1" ]; then
+            usage
+        else
+            echo "Unknown command: $1"
+            echo "Run './vt help' for usage"
+            exit 1
+        fi
+        ;;
+esac
