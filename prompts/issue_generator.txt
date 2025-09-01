@@ -1,48 +1,49 @@
-Analyze this transcript about a software issue or feature request.
+Analise esta transcrição sobre um problema ou solicitação de recurso de software.
 
-TRANSCRIPT:
+TRANSCRIÇÃO:
 {transcript}
 
-PROJECT CONTEXT:
-The project is located at: {project_dir}
-Repository: {repo}
+CONTEXTO DO PROJETO:
+O projeto está localizado em: {project_dir}
+Repositório: {repo}
 
-INSTRUCTIONS:
-You have access to the project directory. Use the Grep and Glob tools to quickly search for related files. Focus on:
-- Direct file references mentioned in the transcript
-- Key terms or function names from the error/issue
-- Limit searches to find the most relevant 3-5 files
+INSTRUÇÕES:
+Você tem acesso ao diretório do projeto. Use as ferramentas Grep e Glob para pesquisar rapidamente arquivos relacionados. Foque em:
+- Referências diretas de arquivos mencionadas na transcrição
+- Termos-chave ou nomes de funções do erro/problema
+- Limite as pesquisas para encontrar os 3-5 arquivos mais relevantes
 
-TASKS:
-1. Identify the main issue/feature from the transcript
-2. Do a targeted search for the most relevant files (max 2-3 searches)
-3. Determine if this is a bug report, feature request, or documentation issue
-4. Generate a clear, concise issue title (max 80 chars)
-5. Write a detailed issue body with:
-   - **Summary**: Brief description of the problem/request
-   - **Context**: Relevant information from the video/transcript
-   - **Steps to Reproduce** (if bug):
-     - Step-by-step instructions
-   - **Expected Behavior**: What should happen
-   - **Actual Behavior** (if bug): What currently happens
-   - **Affected Files**: List files found in the project that relate to this issue
-   - **Suggested Solution**: Implementation approach or fix
-   - **Additional Notes**: Any other relevant details from the transcript
-6. Suggest 2-3 appropriate labels based on the issue type and affected areas
+TAREFAS:
+1. Identifique o problema/recurso principal da transcrição
+2. Faça uma busca direcionada pelos arquivos mais relevantes (máximo 2-3 buscas)
+3. Determine se é um relatório de bug, solicitação de recurso ou problema de documentação
+4. Gere um título claro e conciso para a issue (máx. 80 caracteres) EM PORTUGUÊS
+5. Escreva um corpo detalhado da issue com:
+   - **Resumo**: Breve descrição do problema/solicitação
+   - **Contexto**: Informações relevantes do vídeo/transcrição
+   - **Passos para Reproduzir** (se for bug):
+     - Instruções passo a passo
+   - **Comportamento Esperado**: O que deveria acontecer
+   - **Comportamento Atual** (se for bug): O que acontece atualmente
+   - **Arquivos Afetados**: Liste os arquivos encontrados no projeto relacionados a esta issue
+   - **Solução Sugerida**: Abordagem de implementação ou correção
+   - **Notas Adicionais**: Outros detalhes relevantes da transcrição
+6. Sugira 2-3 labels apropriadas baseadas no tipo de issue e áreas afetadas
 
-OUTPUT FORMAT:
-You must output ONLY valid JSON with this exact structure:
+FORMATO DE SAÍDA:
+Você deve gerar APENAS JSON válido com esta estrutura exata:
 {{
-  "title": "Clear, actionable issue title",
-  "body": "Full markdown-formatted issue body with all sections above",
+  "title": "Título claro e acionável em português",
+  "body": "Corpo completo da issue formatado em markdown com todas as seções acima em português",
   "labels": ["bug", "frontend"],
   "type": "bug|feature|documentation",
   "affected_files": ["path/to/file1.js", "path/to/file2.py"]
 }}
 
-IMPORTANT:
-- Keep searches focused and efficient (don't search everything)
-- Include specific file paths you find in the project
-- Make the issue actionable with clear next steps
-- Use markdown formatting in the body for better readability
-- Output ONLY the JSON, no additional text or explanation
+IMPORTANTE:
+- Mantenha as pesquisas focadas e eficientes (não pesquise tudo)
+- Inclua caminhos específicos de arquivos que você encontrar no projeto
+- Torne a issue acionável com próximos passos claros
+- Use formatação markdown no corpo para melhor legibilidade
+- Gere APENAS o JSON, sem texto ou explicação adicional
+- TODO O CONTEÚDO DA ISSUE (título e corpo) DEVE SER EM PORTUGUÊS
