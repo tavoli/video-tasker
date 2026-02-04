@@ -19,9 +19,11 @@ usage() {
     echo ""
     echo "Usage:"
     echo "  vt extract <video>        Extract text from video"
+    echo "  vt extract-course <video> Extract course content (optimized for teaching)"
     echo "  vt convert <video>        Convert video to MP4"
     echo "  vt process <video>        Convert + Extract in one step"
     echo "  vt batch-extract          Extract all videos in data/"
+    echo "  vt batch-extract-course   Extract course content from all videos"
     echo "  vt batch-convert          Convert all videos in data/"
     echo "  vt list                   List all videos"
     echo "  vt create-issue <file>    Create GitHub issue from video/transcript"
@@ -68,7 +70,20 @@ case "$1" in
     batch-extract)
         cd "$VIDEO_TASKER_DIR" && uv run python -m src.cli extract-batch "${@:2}"
         ;;
-    
+
+    extract-course)
+        if [ -z "$2" ]; then
+            echo "Error: Please specify a video file"
+            echo "Usage: vt extract-course <video>"
+            exit 1
+        fi
+        cd "$VIDEO_TASKER_DIR" && uv run python -m src.cli extract-course "$2" "${@:3}"
+        ;;
+
+    batch-extract-course)
+        cd "$VIDEO_TASKER_DIR" && uv run python -m src.cli extract-course-batch "${@:2}"
+        ;;
+
     batch-convert)
         cd "$VIDEO_TASKER_DIR" && uv run python -m src.cli batch "${@:2}"
         ;;

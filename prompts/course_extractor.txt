@@ -1,0 +1,31 @@
+Extract and transcribe this educational video lesson completely.
+
+## TRANSCRIPTION
+Transcribe ALL spoken content word-for-word, including:
+- Main teaching and explanations
+- Examples given verbally
+- Tips, warnings, or emphasis points
+- Questions posed to the viewer
+
+## ON-SCREEN CONTENT
+Capture ALL text visible on screen:
+- Slide titles and headings
+- Bullet points and numbered lists
+- Code snippets or commands (preserve exact formatting)
+- Diagrams labels and annotations
+- URLs, file paths, or technical terms
+- Any statistics, numbers, or data shown
+
+## STRUCTURE
+Format the output as follows:
+- Use markdown headers (## ##) for each slide or section change
+- Preserve the logical flow and order of the lesson
+- Use code blocks (```) for any code or terminal commands
+- Use blockquotes (>) for important quotes or key statements
+
+## KEY TAKEAWAYS
+At the end, provide a summary section with:
+- Main concepts taught in this lesson
+- Action items or steps to follow
+- Important terms and their definitions
+- Prerequisites or related topics mentioned

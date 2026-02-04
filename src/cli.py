@@ -454,6 +454,210 @@ def extract_batch(
         sys.exit(1)
 
 
+def _load_course_prompt() -> str:
+    """Load the course extraction prompt from file."""
+    prompt_path = Path(__file__).parent.parent / "prompts" / "course_extractor.txt"
+    if prompt_path.exists():
+        with open(prompt_path, "r") as f:
+            return f.read()
+    # Fallback prompt
+    return (
+        "Extract and transcribe this educational video lesson completely. "
+        "Include all spoken content, on-screen text, slide content, code snippets, "
+        "and key takeaways. Format with markdown headers for each section."
+    )
+
+
+@main.command("extract-course")
+@click.argument("input_file", type=click.Path(exists=True))
+@click.option(
+    "--bucket",
+    "-b",
+    envvar="VIDEO_TASKER_BUCKET",
+    help="GCS bucket name for temporary storage (env: VIDEO_TASKER_BUCKET)",
+)
+@click.option(
+    "--output-format",
+    type=click.Choice(["txt", "json"]),
+    default="txt",
+    help="Output format for extracted text",
+)
+@click.option(
+    "--output-dir",
+    default="output/courses",
+    type=click.Path(),
+    help="Output directory for course transcripts",
+)
+@click.option(
+    "--project-id",
+    help="Google Cloud project ID (optional, uses gcloud config by default)",
+)
+def extract_course(
+    input_file: str,
+    bucket: Optional[str],
+    output_format: str,
+    output_dir: str,
+    project_id: Optional[str],
+) -> None:
+    """Extract course content from a video (optimized for educational content)."""
+    if not bucket:
+        click.echo(f"{Fore.RED}Error: No bucket specified. Use --bucket or set VIDEO_TASKER_BUCKET environment variable.{Style.RESET_ALL}")
+        sys.exit(1)
+
+    try:
+        prompt = _load_course_prompt()
+        extractor = VideoTextExtractor(project_id=project_id)
+
+        if not extractor.check_gsutil():
+            click.echo(
+                f"{Fore.RED}Error: gsutil not available or not authenticated.{Style.RESET_ALL}"
+            )
+            click.echo("Please install Google Cloud SDK and authenticate with: gcloud auth login")
+            sys.exit(1)
+
+        click.echo(f"{Fore.CYAN}Extracting course content from: {input_file}{Style.RESET_ALL}")
+        click.echo(f"Using bucket: {bucket}")
+        click.echo(f"{Fore.YELLOW}Using course-optimized prompt for better slide/teaching extraction{Style.RESET_ALL}")
+
+        result = extractor.extract_text(input_file, bucket, prompt)
+        output_path = extractor.save_extraction(result, output_dir, output_format)
+
+        click.echo(f"{Fore.GREEN}✓ Course extraction completed!{Style.RESET_ALL}")
+        click.echo(f"Output saved to: {output_path}")
+
+        # Show preview
+        if output_format == "txt":
+            text = result["extracted_text"]
+            preview = text[:500] + "..." if len(text) > 500 else text
+            click.echo(f"\n{Fore.CYAN}Preview:{Style.RESET_ALL}")
+            click.echo(preview)
+
+    except Exception as e:
+        click.echo(f"{Fore.RED}✗ Course extraction failed: {e}{Style.RESET_ALL}")
+        sys.exit(1)
+
+
+@main.command("extract-course-batch")
+@click.option(
+    "--bucket",
+    "-b",
+    envvar="VIDEO_TASKER_BUCKET",
+    help="GCS bucket name for temporary storage (env: VIDEO_TASKER_BUCKET)",
+)
+@click.option(
+    "--input-dir",
+    default="data",
+    type=click.Path(exists=True),
+    help="Input directory (default: data)",
+)
+@click.option(
+    "--pattern",
+    help="File pattern to match (e.g., '*.mp4')",
+)
+@click.option(
+    "--output-format",
+    type=click.Choice(["txt", "json"]),
+    default="txt",
+    help="Output format for extracted text",
+)
+@click.option(
+    "--output-dir",
+    default="output/courses",
+    type=click.Path(),
+    help="Output directory for course transcripts",
+)
+@click.option(
+    "--project-id",
+    help="Google Cloud project ID (optional)",
+)
+def extract_course_batch(
+    bucket: Optional[str],
+    input_dir: str,
+    pattern: Optional[str],
+    output_format: str,
+    output_dir: str,
+    project_id: Optional[str],
+) -> None:
+    """Extract course content from all videos in a directory."""
+    if not bucket:
+        click.echo(f"{Fore.RED}Error: No bucket specified. Use --bucket or set VIDEO_TASKER_BUCKET environment variable.{Style.RESET_ALL}")
+        sys.exit(1)
+
+    try:
+        prompt = _load_course_prompt()
+        extractor = VideoTextExtractor(project_id=project_id)
+
+        if not extractor.check_gsutil():
+            click.echo(
+                f"{Fore.RED}Error: gsutil not available or not authenticated.{Style.RESET_ALL}"
+            )
+            sys.exit(1)
+
+        # Find video files
+        input_path = Path(input_dir)
+        video_files = []
+
+        if pattern:
+            video_files = list(input_path.glob(pattern))
+        else:
+            for ext in ["mov", "mkv", "mp4"]:
+                video_files.extend(input_path.glob(f"*.{ext}"))
+                video_files.extend(input_path.glob(f"*.{ext.upper()}"))
+
+        # Sort by name for consistent ordering
+        video_files = sorted(video_files, key=lambda x: x.name)
+
+        if not video_files:
+            click.echo(f"{Fore.YELLOW}No video files found in {input_dir}{Style.RESET_ALL}")
+            return
+
+        # Filter out already processed files
+        output_path_obj = Path(output_dir)
+        pending_files = []
+        skipped = 0
+        for vf in video_files:
+            output_file = output_path_obj / f"{vf.stem}.{output_format}"
+            if output_file.exists():
+                skipped += 1
+            else:
+                pending_files.append(vf)
+
+        if skipped > 0:
+            click.echo(f"{Fore.YELLOW}Skipping {skipped} already processed video(s){Style.RESET_ALL}")
+
+        if not pending_files:
+            click.echo(f"{Fore.GREEN}All videos already processed!{Style.RESET_ALL}")
+            return
+
+        click.echo(f"{Fore.CYAN}Extracting course content from {len(pending_files)} video(s)...{Style.RESET_ALL}")
+        click.echo(f"Using bucket: {bucket}")
+        click.echo(f"{Fore.YELLOW}Using course-optimized prompt for better slide/teaching extraction{Style.RESET_ALL}")
+
+        successful = 0
+        failed = 0
+
+        for i, video_file in enumerate(pending_files, 1):
+            try:
+                click.echo(f"\n[{i}/{len(pending_files)}] Processing: {video_file.name}")
+                result = extractor.extract_text(str(video_file), bucket, prompt)
+                output_path = extractor.save_extraction(result, output_dir, output_format)
+                click.echo(f"{Fore.GREEN}✓ Extracted: {output_path}{Style.RESET_ALL}")
+                successful += 1
+            except Exception as e:
+                click.echo(f"{Fore.RED}✗ Failed: {e}{Style.RESET_ALL}")
+                failed += 1
+
+        click.echo(f"\n{Fore.CYAN}Batch course extraction summary:{Style.RESET_ALL}")
+        click.echo(f"{Fore.GREEN}✓ Successful: {successful}{Style.RESET_ALL}")
+        click.echo(f"{Fore.YELLOW}⊘ Skipped: {skipped}{Style.RESET_ALL}")
+        if failed > 0:
+            click.echo(f"{Fore.RED}✗ Failed: {failed}{Style.RESET_ALL}")
+
+    except Exception as e:
+        click.echo(f"{Fore.RED}✗ Batch course extraction failed: {e}{Style.RESET_ALL}")
+        sys.exit(1)
+
+
 @main.command()
 @click.argument("input_file", type=click.Path(exists=True))
 @click.option(
@@ -888,6 +1092,7 @@ Output as JSON with this structure:
         click.echo(f"\n{Fore.GREEN}Generated Issue:{Style.RESET_ALL}")
         click.echo(f"{Fore.CYAN}Title:{Style.RESET_ALL} {issue_data.get('title', 'No title')}")
         click.echo(f"{Fore.CYAN}Type:{Style.RESET_ALL} {issue_data.get('type', 'unknown')}")
+        click.echo(f"{Fore.CYAN}Complexidade:{Style.RESET_ALL} {issue_data.get('complexity', 'N/A')}")
         click.echo(f"{Fore.CYAN}Labels:{Style.RESET_ALL} {', '.join(issue_data.get('labels', []))}")
         click.echo(f"\n{Fore.CYAN}Body:{Style.RESET_ALL}")
         click.echo(issue_data.get('body', 'No body'))

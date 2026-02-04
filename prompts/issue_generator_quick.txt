@@ -13,13 +13,16 @@ TAREFAS:
 3. Gere um título claro e conciso para a issue (máx. 80 caracteres) EM PORTUGUÊS
 4. Escreva um corpo detalhado da issue com:
    - **Resumo**: Breve descrição do problema/solicitação
-   - **Contexto**: Informações relevantes do vídeo/transcrição
+   - **Contexto e Regras de Negócio**: Informações relevantes do vídeo/transcrição, regras de negócio envolvidas
+   - **Requisitos Funcionais**: O que o sistema deve fazer para atender esta demanda
+   - **Requisitos Não Funcionais** (se aplicável): Performance, segurança, acessibilidade, etc.
    - **Passos para Reproduzir** (se for bug):
      - Instruções passo a passo
-   - **Comportamento Esperado**: O que deveria acontecer
-   - **Comportamento Atual** (se for bug): O que acontece atualmente
-   - **Solução Sugerida**: Abordagem de implementação ou correção
-   - **Notas Adicionais**: Outros detalhes relevantes da transcrição
+   - **Comportamento Esperado vs Atual** (se for bug): O que deveria acontecer vs o que acontece
+   - **Critérios de Aceite**: Checklist com checkbox markdown (- [ ]) definindo quando a issue está concluída
+   - **Decisão Técnica / Solução Sugerida**: Abordagem escolhida com justificativa + alternativas descartadas
+   - **Impactos em Outros Sistemas/Módulos**: Quais partes do sistema podem ser afetadas
+   - **Complexidade Estimada**: P (pequena), M (média) ou G (grande)
 5. Sugira 2-3 labels apropriadas baseadas no tipo de issue
 
 FORMATO DE SAÍDA:
@@ -29,7 +32,8 @@ Você deve gerar APENAS JSON válido com esta estrutura exata:
   "body": "Corpo completo da issue formatado em markdown com todas as seções acima em português",
   "labels": ["bug", "frontend"],
   "type": "bug|feature|documentation",
-  "affected_files": []
+  "affected_files": [],
+  "complexity": "P|M|G"
 }}
 
 IMPORTANTE:
@@ -38,3 +42,4 @@ IMPORTANTE:
 - Use formatação markdown no corpo para melhor legibilidade
 - Gere APENAS o JSON, sem texto ou explicação adicional
 - TODO O CONTEÚDO DA ISSUE (título e corpo) DEVE SER EM PORTUGUÊS
+- A issue deve estar pronta para estimativa e priorização
